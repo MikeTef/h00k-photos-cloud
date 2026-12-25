@@ -1,0 +1,23 @@
+# Exécuter dans une session adb shell. Retire uniquement H00K.
+p=net.h00k.photoscloud
+for ns in mediaprovider storage_native_boot; do
+  old=$(device_config get "$ns" allowed_cloud_providers) || break
+  case ",$old," in
+    *",$p,"*)
+      result=""
+      previfs=$IFS; IFS=,
+      for item in $old; do
+        [ "$item" = "$p" ] && continue
+        [ -z "$item" ] && continue
+        if [ -z "$result" ]; then result="$item"; else result="$result,$item"; fi
+      done
+      IFS=$previfs
+      if [ -z "$result" ]; then
+        device_config clear_override "$ns" allowed_cloud_providers || break
+      else
+        device_config override "$ns" allowed_cloud_providers "$result" || break
+      fi;;
+    *) echo "H00K absent de $ns";;
+  esac
+  device_config get "$ns" allowed_cloud_providers
+done

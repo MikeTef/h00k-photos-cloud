@@ -1,0 +1,12 @@
+# Exécuter dans une session adb shell, le téléphone étant déjà associé.
+p=net.h00k.photoscloud
+for ns in mediaprovider storage_native_boot; do
+  old=$(device_config get "$ns" allowed_cloud_providers) || break
+  printf '%s : %s\n' "$ns" "$old"
+  case ",$old," in
+    *",$p,"*) echo "Déjà présent";;
+    ",null,"|",,") device_config override "$ns" allowed_cloud_providers "$p" || break;;
+    *) device_config override "$ns" allowed_cloud_providers "$old,$p" || break;;
+  esac
+  device_config get "$ns" allowed_cloud_providers
+done
